@@ -2,7 +2,7 @@ import { format } from 'date-fns';
 import { QuestionnaireSection, QuestionnaireType } from './questionnaire-data';
 import { Language, translations } from './translations';
 
-export interface FormData {
+export interface QuestionnaireFormData {
   [key: string]: string | string[];
 }
 
@@ -32,7 +32,7 @@ const getStorageKey = (type: QuestionnaireType, lang: Language) =>
 export const saveFormData = (
   type: QuestionnaireType,
   lang: Language,
-  formData: FormData,
+  formData: QuestionnaireFormData,
   additionalData: FormAdditionalData,
   contactData: ContactData,
   sourceData?: SourceData
@@ -69,7 +69,7 @@ export const loadFormData = (type: QuestionnaireType, lang: Language) => {
         }
         
         return {
-          formData: data.formData as FormData,
+          formData: data.formData as QuestionnaireFormData,
           additionalData: data.additionalData as FormAdditionalData,
           contactData,
           sourceData: (data.sourceData as SourceData) || { source: '', recommender: '' },
@@ -114,7 +114,7 @@ export const validateInstagramUsername = (raw: string): ContactValidation => {
 // Validate form
 export const validateForm = (
   sections: QuestionnaireSection[],
-  formData: FormData,
+  formData: QuestionnaireFormData,
   contactData: ContactData,
   lang: Language,
   additionalData?: FormAdditionalData
@@ -314,7 +314,7 @@ export const validateForm = (
 export const generateMarkdown = (
   type: QuestionnaireType,
   sections: QuestionnaireSection[],
-  formData: FormData,
+  formData: QuestionnaireFormData,
   additionalData: FormAdditionalData,
   contactData: ContactData,
   lang: Language,
@@ -614,7 +614,9 @@ const getTelegramCredentials = (): { BOT_TOKEN: string; CHAT_ID: string } | { er
   return { BOT_TOKEN, CHAT_ID };
 };
 
-/** Send a file (e.g. analyses, ultrasound) to the same Telegram chat. Use after sendToTelegram(markdown). */
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+
+/** Send a file to the same Telegram chat. Images are sent via sendPhoto for inline preview. */
 export const sendDocumentToTelegram = async (
   file: File,
   caption?: string
@@ -623,36 +625,42 @@ export const sendDocumentToTelegram = async (
   if ('error' in creds) return { success: false, error: creds.error };
 
   const { BOT_TOKEN, CHAT_ID } = creds;
-  const formData = new FormData();
-  formData.append('chat_id', CHAT_ID);
-  formData.append('document', file, file.name);
+  const isImage = IMAGE_TYPES.includes(file.type);
+  const method = isImage ? 'sendPhoto' : 'sendDocument';
+  const fieldName = isImage ? 'photo' : 'document';
+
+  const body = new globalThis.FormData();
+  body.append('chat_id', CHAT_ID);
+  body.append(fieldName, file, file.name);
   if (caption && caption.trim()) {
-    formData.append('caption', caption.trim());
+    body.append('caption', caption.trim());
   }
 
+  console.log(`Sending file to Telegram: ${file.name} (${file.type}, ${(file.size / 1024).toFixed(1)} KB) via ${method}`);
+
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 60000); // 60s for large files
+  const timeoutId = setTimeout(() => controller.abort(), 120_000);
 
   try {
-    const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendDocument`, {
+    const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
       method: 'POST',
-      body: formData,
+      body,
       signal: controller.signal,
     });
     clearTimeout(timeoutId);
 
     const data = await response.json();
-    if (!response.ok) {
+    console.log(`Telegram ${method} response:`, { ok: data.ok, status: response.status, description: data.description });
+
+    if (!response.ok || !data.ok) {
       const msg = data.description || `HTTP ${response.status}`;
       return { success: false, error: msg };
-    }
-    if (!data.ok) {
-      return { success: false, error: data.description || 'Unknown Telegram API error' };
     }
     return { success: true };
   } catch (err: unknown) {
     clearTimeout(timeoutId);
     const message = err instanceof Error ? err.message : 'Unknown error';
+    console.error(`Telegram ${method} failed:`, message);
     return { success: false, error: message };
   }
 };

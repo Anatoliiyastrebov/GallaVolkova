@@ -15,7 +15,7 @@ import {
   QuestionnaireType,
 } from '@/lib/questionnaire-data';
 import {
-  FormData,
+  QuestionnaireFormData,
   FormAdditionalData,
   ContactData,
   SourceData,
@@ -62,7 +62,7 @@ const Anketa: React.FC = () => {
     return !!(BOT_TOKEN && CHAT_ID && BOT_TOKEN.trim() !== '' && CHAT_ID.trim() !== '');
   }, []);
 
-  const [formData, setFormData] = useState<FormData>({});
+  const [formData, setFormData] = useState<QuestionnaireFormData>({});
   const [additionalData, setAdditionalData] = useState<FormAdditionalData>({});
   const [contactData, setContactData] = useState<ContactData>({
     telegram: '',
