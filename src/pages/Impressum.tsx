@@ -9,51 +9,30 @@ import { Language } from '@/lib/translations';
 const Impressum: React.FC = () => {
   const { language } = useLanguage();
 
-  const impressumContent: Record<Language, {
+  const content: Record<Language, {
     title: string;
     backToHome: string;
-    impressum: string;
-    accordingTo: string;
-    nameLabel: string;
-    name: string;
-    addressLabel: string;
-    address: string;
-    emailLabel: string;
-    telegramLabel: string;
-    responsibleLabel: string;
-    country: string;
+    consultant: string;
+    dataTitle: string;
+    dataText: string;
   }> = {
     ru: {
-      title: 'Правовая информация',
+      title: 'Политика конфиденциальности',
       backToHome: 'Вернуться на главную',
-      impressum: 'Правовая информация',
-      accordingTo: 'Информация согласно § 5 TMG',
-      nameLabel: 'Имя и фамилия:',
-      name: 'Галла Волкова',
-      addressLabel: 'Адрес:',
-      address: 'Россия, город Омск\nул. 19 Рабочая, д. 83, кв. 28',
-      emailLabel: 'Электронная почта:',
-      telegramLabel: 'Telegram:',
-      responsibleLabel: 'Ответственный за содержание согласно § 18 Abs. 2 MStV:',
-      country: 'Россия',
+      consultant: 'Галла Волкова — владелец сайта',
+      dataTitle: 'Обработка данных',
+      dataText: 'Данные, указанные в анкете, не хранятся на сервере и не сохраняются в базе данных. Вся информация отправляется напрямую в Telegram-чат консультанта и нигде больше не обрабатывается и не накапливается.',
     },
     en: {
-      title: 'Legal Information',
+      title: 'Privacy Policy',
       backToHome: 'Back to home',
-      impressum: 'Impressum',
-      accordingTo: 'Information according to § 5 TMG',
-      nameLabel: 'First and Last Name:',
-      name: 'Galla Volkova',
-      addressLabel: 'Address:',
-      address: 'Russia, Omsk city\n19 Rabochaya St., bld. 83, apt. 28',
-      emailLabel: 'E-Mail:',
-      telegramLabel: 'Telegram:',
-      responsibleLabel: 'Responsible for content according to § 18 Abs. 2 MStV:',
-      country: 'Russia',
+      consultant: 'Galla Volkova — site owner',
+      dataTitle: 'Data Processing',
+      dataText: 'The data provided in the questionnaire is not stored on a server or saved in any database. All information is sent directly to the consultant\'s Telegram chat and is not processed or accumulated anywhere else.',
     },
   };
 
-  const content = impressumContent[language];
+  const c = content[language];
 
   return (
     <div className="min-h-screen bg-background">
@@ -66,66 +45,22 @@ const Impressum: React.FC = () => {
             className="inline-flex items-center gap-2 text-primary hover:underline"
           >
             <Home className="w-4 h-4" />
-            {content.backToHome}
+            {c.backToHome}
           </Link>
         </div>
 
         <div className="card-wellness space-y-6">
-          <h1 className="text-3xl font-bold text-foreground">{content.title}</h1>
+          <h1 className="text-3xl font-bold text-foreground">{c.title}</h1>
           
           <div className="space-y-6 text-foreground">
             <section>
-              <h2 className="text-xl font-semibold mb-4">{content.impressum}</h2>
-              <p className="text-sm text-muted-foreground mb-4">
-                {content.accordingTo}
-              </p>
+              <h3 className="font-semibold mb-2">{c.consultant}</h3>
             </section>
 
             <section>
-              <h3 className="font-semibold mb-2">{content.nameLabel}</h3>
-              <p>{content.name}</p>
-            </section>
-
-            <section>
-              <h3 className="font-semibold mb-2">{content.addressLabel}</h3>
-              <p style={{ whiteSpace: 'pre-line' }}>
-                {content.address}
-              </p>
-            </section>
-
-            <section>
-              <h3 className="font-semibold mb-2">{content.emailLabel}</h3>
-              <p>
-                <a 
-                  href="mailto:gallavolkova@yandex.ru"
-                  className="text-primary hover:underline"
-                >
-                  gallavolkova@yandex.ru
-                </a>
-              </p>
-            </section>
-
-            <section>
-              <h3 className="font-semibold mb-2">{content.telegramLabel}</h3>
-              <p>
-                <a 
-                  href="https://t.me/VolkovaGalla"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary hover:underline"
-                >
-                  @VolkovaGalla
-                </a>
-              </p>
-            </section>
-
-            <section>
-              <h3 className="font-semibold mb-2">
-                {content.responsibleLabel}
-              </h3>
-              <p style={{ whiteSpace: 'pre-line' }}>
-                {content.name}<br />
-                {content.address}
+              <h3 className="font-semibold mb-2">{c.dataTitle}</h3>
+              <p className="text-muted-foreground leading-relaxed">
+                {c.dataText}
               </p>
             </section>
           </div>

@@ -17,7 +17,7 @@ export const Footer: React.FC = () => {
               to="/impressum"
               className="hover:text-foreground transition-colors"
             >
-              Impressum
+              {language === 'ru' ? 'Политика конфиденциальности' : 'Privacy Policy'}
             </Link>
           </div>
         </div>
